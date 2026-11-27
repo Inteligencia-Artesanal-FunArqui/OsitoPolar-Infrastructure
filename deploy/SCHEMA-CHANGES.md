@@ -322,3 +322,18 @@ ALTER TABLE equipment ADD COLUMN last_reading_at DATETIME(6) NULL;
 ```
 
 Rollback: `ALTER TABLE equipment DROP COLUMN last_reading_at;` (older builds ignore the column).
+
+# B8: IAM `two_factor_setup_pending`
+
+Makes first-time 2FA setup non-skippable: the first sign-in stores the secret and sets the flag; sign-in issues no token
+until a valid code is verified (`verify-2fa` / `enable-2fa` clear it). New NOT NULL column, default 0, migration
+`AddTwoFactorSetupPending` (`20261127163631_AddTwoFactorSetupPending`). Existing rows keep 0, so accounts that already have a secret and 2FA off
+(for example demo accounts) still log in with the password alone. On a database still managed by `EnsureCreated`:
+
+```sql
+ALTER TABLE users ADD COLUMN two_factor_setup_pending TINYINT(1) NOT NULL DEFAULT 0;
+-- optional hardening for existing accounts that started setup but never confirmed it:
+-- UPDATE users SET two_factor_setup_pending = 1 WHERE two_factor_secret IS NOT NULL AND two_factor_enabled = 0;
+```
+
+Rollback: `ALTER TABLE users DROP COLUMN two_factor_setup_pending;`

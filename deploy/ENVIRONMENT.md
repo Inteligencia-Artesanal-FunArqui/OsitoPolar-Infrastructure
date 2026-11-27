@@ -19,7 +19,7 @@ Legend: R = required (startup throws if empty), O = optional feature.
 | subscriptions-service | `Culqi__SecretKey`, `Culqi__PublicKey` (class exists, not bound in Program.cs yet) | O |
 | iam-service | `Stripe__SecretKey` (registration payments) | O |
 | subscriptions-service, equipment-service | `Payments__AllowedRedirectOrigins` (comma-separated frontend origins, e.g. `https://app.example.com`; checkout success/cancel URLs must start with one of them. Unset = `http://localhost:5173` only) | R for checkout |
-| iam-service | `TwoFactor__RequireChallenge` (`true` once the frontend sends `challengeToken` to verify-2fa; default `false`) | O |
+| iam-service | `TwoFactor__RequireChallenge` (default `false` so older clients keep working; **set `true` in production**: the current frontend always sends `challengeToken` to verify-2fa, and `true` makes the password step mandatory proof before any code attempt) | O |
 | iam-service | `ServiceUrls__WorkOrdersService` (base URL of workorders-service; without it nobody gets the `technician` role) | O (needed for the technician portal) |
 | iam-service | `Contact__Company`, `Contact__Email`, `Contact__Phone`, `Contact__Address`, `Contact__Hours` (public `GET /api/v1/contact`; defaults are the demo company data) | O |
 | analytics-service | `ML__TrainingEnabled` (nightly/interval training job; default `true`) | O |
