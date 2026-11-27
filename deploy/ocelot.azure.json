@@ -451,24 +451,6 @@
       ]
     },
     {
-      "UpstreamPathTemplate": "/api/v1/notifications/{everything}",
-      "UpstreamHttpMethod": [
-        "GET",
-        "POST",
-        "PUT",
-        "PATCH",
-        "DELETE"
-      ],
-      "DownstreamPathTemplate": "/api/v1/notifications/{everything}",
-      "DownstreamScheme": "https",
-      "DownstreamHostAndPorts": [
-        {
-          "Host": "notifications-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
-          "Port": 443
-        }
-      ]
-    },
-    {
       "UpstreamPathTemplate": "/api/v1/analytics",
       "UpstreamHttpMethod": [
         "GET",
@@ -613,39 +595,75 @@
       ]
     },
     {
-      "DownstreamPathTemplate": "/api/v1/equipment/{everything}",
-      "DownstreamScheme": "https",
-      "DownstreamHostAndPorts": [
-        {
-          "Host": "equipment-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
-          "Port": 443
-        }
-      ],
-      "UpstreamPathTemplate": "/api/v1/equipment/{everything}",
+      "UpstreamPathTemplate": "/api/v1/notifications/unread-count",
       "UpstreamHttpMethod": [
         "GET",
         "POST",
         "PUT",
-        "DELETE",
-        "PATCH"
+        "PATCH",
+        "DELETE"
+      ],
+      "DownstreamPathTemplate": "/api/v1/notifications/unread-count",
+      "DownstreamScheme": "https",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "notifications-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
+          "Port": 443
+        }
       ]
     },
     {
-      "DownstreamPathTemplate": "/api/v1/equipment",
-      "DownstreamScheme": "https",
-      "DownstreamHostAndPorts": [
-        {
-          "Host": "equipment-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
-          "Port": 443
-        }
-      ],
-      "UpstreamPathTemplate": "/api/v1/equipment",
+      "UpstreamPathTemplate": "/api/v1/notifications/read-all",
       "UpstreamHttpMethod": [
         "GET",
         "POST",
         "PUT",
-        "DELETE",
-        "PATCH"
+        "PATCH",
+        "DELETE"
+      ],
+      "DownstreamPathTemplate": "/api/v1/notifications/read-all",
+      "DownstreamScheme": "https",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "notifications-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
+          "Port": 443
+        }
+      ]
+    },
+    {
+      "UpstreamPathTemplate": "/api/v1/notifications/{notificationId}/read",
+      "UpstreamHttpMethod": [
+        "GET",
+        "POST",
+        "PUT",
+        "PATCH",
+        "DELETE"
+      ],
+      "DownstreamPathTemplate": "/api/v1/notifications/{notificationId}/read",
+      "DownstreamScheme": "https",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "notifications-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
+          "Port": 443
+        }
+      ]
+    },
+    {
+      "UpstreamPathTemplate": "/api/v1/notifications/in-app/{everything}",
+      "UpstreamHttpMethod": [
+        "GET",
+        "POST",
+        "PUT",
+        "PATCH",
+        "DELETE"
+      ],
+      "DownstreamPathTemplate": "/api/v1/notifications/in-app/{everything}",
+      "DownstreamScheme": "https",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "notifications-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
+          "Port": 443
+        }
       ]
     }
   ],
