@@ -16,7 +16,12 @@
           "Host": "iam-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "UpstreamPathTemplate": "/api/v1/authentication/{everything}",
@@ -34,7 +39,12 @@
           "Host": "iam-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "UpstreamPathTemplate": "/api/v1/users",
@@ -52,7 +62,12 @@
           "Host": "iam-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "UpstreamPathTemplate": "/api/v1/users/{everything}",
@@ -70,7 +85,12 @@
           "Host": "iam-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "UpstreamPathTemplate": "/api/v1/profiles",
@@ -88,7 +108,12 @@
           "Host": "profiles-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "UpstreamPathTemplate": "/api/v1/profiles/{everything}",
@@ -106,7 +131,12 @@
           "Host": "profiles-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "UpstreamPathTemplate": "/api/v1/equipments",
@@ -124,7 +154,12 @@
           "Host": "equipment-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "UpstreamPathTemplate": "/api/v1/equipments/{everything}",
@@ -142,7 +177,12 @@
           "Host": "equipment-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "UpstreamPathTemplate": "/api/v1/work-orders",
@@ -160,7 +200,12 @@
           "Host": "workorders-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "UpstreamPathTemplate": "/api/v1/work-orders/{everything}",
@@ -178,7 +223,12 @@
           "Host": "workorders-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "UpstreamPathTemplate": "/api/v1/technicians",
@@ -196,7 +246,12 @@
           "Host": "workorders-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "UpstreamPathTemplate": "/api/v1/technicians/{everything}",
@@ -214,7 +269,12 @@
           "Host": "workorders-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "UpstreamPathTemplate": "/api/v1/service-requests",
@@ -232,7 +292,12 @@
           "Host": "servicerequests-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "UpstreamPathTemplate": "/api/v1/service-requests/{everything}",
@@ -250,7 +315,12 @@
           "Host": "servicerequests-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "UpstreamPathTemplate": "/api/v1/subscriptions",
@@ -268,7 +338,12 @@
           "Host": "subscriptions-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "UpstreamPathTemplate": "/api/v1/subscriptions/{everything}",
@@ -286,7 +361,12 @@
           "Host": "subscriptions-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "UpstreamPathTemplate": "/api/v1/plans",
@@ -304,7 +384,12 @@
           "Host": "subscriptions-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "UpstreamPathTemplate": "/api/v1/plans/{everything}",
@@ -322,7 +407,12 @@
           "Host": "subscriptions-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "UpstreamPathTemplate": "/api/v1/payments",
@@ -340,7 +430,12 @@
           "Host": "subscriptions-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "UpstreamPathTemplate": "/api/v1/payments/{everything}",
@@ -358,7 +453,12 @@
           "Host": "subscriptions-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "UpstreamPathTemplate": "/api/v1/payment-history",
@@ -376,7 +476,12 @@
           "Host": "subscriptions-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "UpstreamPathTemplate": "/api/v1/payment-history/{everything}",
@@ -394,7 +499,12 @@
           "Host": "subscriptions-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "UpstreamPathTemplate": "/api/v1/service-payments",
@@ -412,7 +522,12 @@
           "Host": "subscriptions-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "UpstreamPathTemplate": "/api/v1/service-payments/{everything}",
@@ -430,7 +545,12 @@
           "Host": "subscriptions-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "UpstreamPathTemplate": "/api/v1/notifications",
@@ -448,7 +568,12 @@
           "Host": "notifications-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "UpstreamPathTemplate": "/api/v1/analytics",
@@ -466,7 +591,12 @@
           "Host": "analytics-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "UpstreamPathTemplate": "/api/v1/analytics/readings:batch",
@@ -480,7 +610,12 @@
           "Host": "analytics-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "UpstreamPathTemplate": "/api/v1/analytics/models",
@@ -494,7 +629,12 @@
           "Host": "analytics-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "UpstreamPathTemplate": "/api/v1/analytics/models/retrain",
@@ -508,7 +648,12 @@
           "Host": "analytics-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "UpstreamPathTemplate": "/api/v1/analytics/{everything}",
@@ -526,7 +671,12 @@
           "Host": "analytics-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "DownstreamPathTemplate": "/api/v1/owners/{everything}",
@@ -544,7 +694,12 @@
         "PUT",
         "DELETE",
         "PATCH"
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "DownstreamPathTemplate": "/api/v1/owners",
@@ -562,7 +717,12 @@
         "PUT",
         "DELETE",
         "PATCH"
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "DownstreamPathTemplate": "/api/v1/providers/{everything}",
@@ -580,7 +740,12 @@
         "PUT",
         "DELETE",
         "PATCH"
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "DownstreamPathTemplate": "/api/v1/providers",
@@ -598,7 +763,12 @@
         "PUT",
         "DELETE",
         "PATCH"
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "DownstreamPathTemplate": "/api/v1/rental-equipment/{everything}",
@@ -616,7 +786,12 @@
         "PUT",
         "DELETE",
         "PATCH"
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "DownstreamPathTemplate": "/api/v1/rental-equipment",
@@ -634,7 +809,12 @@
         "PUT",
         "DELETE",
         "PATCH"
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "UpstreamPathTemplate": "/api/v1/notifications/unread-count",
@@ -652,7 +832,12 @@
           "Host": "notifications-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "UpstreamPathTemplate": "/api/v1/notifications/read-all",
@@ -670,7 +855,12 @@
           "Host": "notifications-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "UpstreamPathTemplate": "/api/v1/notifications/{notificationId}/read",
@@ -688,7 +878,12 @@
           "Host": "notifications-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "UpstreamPathTemplate": "/api/v1/notifications/in-app/{everything}",
@@ -706,7 +901,12 @@
           "Host": "notifications-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "UpstreamPathTemplate": "/api/v1/notifications/{notificationId}",
@@ -720,7 +920,12 @@
           "Host": "notifications-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "UpstreamPathTemplate": "/api/v1/technician/me/{everything}",
@@ -738,7 +943,12 @@
           "Host": "workorders-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "UpstreamPathTemplate": "/api/v1/contact",
@@ -752,7 +962,12 @@
           "Host": "iam-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "UpstreamPathTemplate": "/api/v1/workOrders",
@@ -770,7 +985,12 @@
           "Host": "workorders-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "UpstreamPathTemplate": "/api/v1/workOrders/{everything}",
@@ -788,7 +1008,12 @@
           "Host": "workorders-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "UpstreamPathTemplate": "/api/v1/rentalEquipment",
@@ -802,7 +1027,12 @@
           "Host": "equipment-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "UpstreamPathTemplate": "/api/v1/rentalEquipment/{everything}",
@@ -816,7 +1046,12 @@
           "Host": "equipment-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "UpstreamPathTemplate": "/api/v1/rentalPricing",
@@ -830,7 +1065,12 @@
           "Host": "equipment-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     },
     {
       "UpstreamPathTemplate": "/api/v1/rentalRequests",
@@ -844,7 +1084,12 @@
           "Host": "equipment-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
           "Port": 443
         }
-      ]
+      ],
+      "QoSOptions": {
+        "ExceptionsAllowedBeforeBreaking": 5,
+        "DurationOfBreak": 15000,
+        "TimeoutValue": 30000
+      }
     }
   ],
   "GlobalConfiguration": {
