@@ -53,7 +53,7 @@ Rotate every value that was previously committed (DB, RabbitMQ, JWT, Stripe, SMT
 - Memory: each loaded risk model is cached (~0.3 MB); SSA forecasters are loaded per call (~tens of KB) and not cached.
   Fitting one SSA model (window 96, 14 days at 15 min = 1344 points) takes ~0.1 s and a few tens of MB transiently;
   the nightly run is sequential (one equipment at a time) and synthetic risk training generates one unit at a time.
-  Budget **+150-250 MB** over the previous Analytics footprint for ML.NET assemblies + MKL during training, ~+80 MB idle.
+  Measured: a full risk-model training (80+40 synthetic units, FastTree) peaks at ~120 MB working set in the test host. Budget **+200 MB** headroom over the previous Analytics footprint to be safe; the image grows ~100 MB (MKL native libs).
 - One training run at a time per instance (`POST /analytics/models/retrain` returns the same run id while running). With
   several Analytics replicas each would train nightly; set `ML__TrainingEnabled=false` on all but one.
 - The image must contain `libiomp5.so` (OpenMP) or SSA fails at runtime with `Unable to load shared library 'MklImports'`.
