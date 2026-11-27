@@ -309,3 +309,16 @@ Just set `Database__UseMigrations=true` before the first start; `Migrate()` crea
 Rollback: set the flag back to `false` (or remove it); the service returns to `EnsureCreated()` and the history table is ignored.
 Do not enable the flag on a database that was not baselined (or whose schema deviates from the model): startup logs the
 migration error and the service runs without the missing schema.
+
+# B8: Equipment `last_reading_at`
+
+Equipment keeps `CurrentTemperature` in step with telemetry (Analytics publishes `EquipmentTemperatureObserved`; the REST
+reading path follows the same "only if newer" rule). New nullable column, migration `AddLastReadingAt`
+(`20261127162910_AddLastReadingAt`). With `Database__UseMigrations=true` it is applied automatically; on a database
+still managed by `EnsureCreated`, run once **before** deploying the new build:
+
+```sql
+ALTER TABLE equipment ADD COLUMN last_reading_at DATETIME(6) NULL;
+```
+
+Rollback: `ALTER TABLE equipment DROP COLUMN last_reading_at;` (older builds ignore the column).
