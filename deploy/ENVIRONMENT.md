@@ -18,6 +18,8 @@ Legend: R = required (startup throws if empty), O = optional feature.
 | subscriptions-service | `Stripe__WebhookSecret` | R for webhooks |
 | subscriptions-service | `Culqi__SecretKey`, `Culqi__PublicKey` (class exists, not bound in Program.cs yet) | O |
 | iam-service | `Stripe__SecretKey` (registration payments) | O |
+| subscriptions-service, equipment-service | `Payments__AllowedRedirectOrigins` (comma-separated frontend origins, e.g. `https://app.example.com`; checkout success/cancel URLs must start with one of them. Unset = `http://localhost:5173` only) | R for checkout |
+| iam-service | `TwoFactor__RequireChallenge` (`true` once the frontend sends `challengeToken` to verify-2fa; default `false`) | O |
 | notifications-service | `MailerSend__SmtpUsername`, `MailerSend__SmtpPassword` | R for email |
 | api-gateway | none | - |
 
