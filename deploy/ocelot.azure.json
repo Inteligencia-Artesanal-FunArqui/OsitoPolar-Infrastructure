@@ -369,52 +369,6 @@
       }
     },
     {
-      "UpstreamPathTemplate": "/api/v1/plans",
-      "UpstreamHttpMethod": [
-        "GET",
-        "POST",
-        "PUT",
-        "PATCH",
-        "DELETE"
-      ],
-      "DownstreamPathTemplate": "/api/v1/plans",
-      "DownstreamScheme": "https",
-      "DownstreamHostAndPorts": [
-        {
-          "Host": "subscriptions-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
-          "Port": 443
-        }
-      ],
-      "QoSOptions": {
-        "ExceptionsAllowedBeforeBreaking": 5,
-        "DurationOfBreak": 15000,
-        "TimeoutValue": 30000
-      }
-    },
-    {
-      "UpstreamPathTemplate": "/api/v1/plans/{everything}",
-      "UpstreamHttpMethod": [
-        "GET",
-        "POST",
-        "PUT",
-        "PATCH",
-        "DELETE"
-      ],
-      "DownstreamPathTemplate": "/api/v1/plans/{everything}",
-      "DownstreamScheme": "https",
-      "DownstreamHostAndPorts": [
-        {
-          "Host": "subscriptions-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
-          "Port": 443
-        }
-      ],
-      "QoSOptions": {
-        "ExceptionsAllowedBeforeBreaking": 5,
-        "DurationOfBreak": 15000,
-        "TimeoutValue": 30000
-      }
-    },
-    {
       "UpstreamPathTemplate": "/api/v1/payments",
       "UpstreamHttpMethod": [
         "GET",
