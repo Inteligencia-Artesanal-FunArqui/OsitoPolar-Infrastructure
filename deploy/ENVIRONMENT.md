@@ -57,3 +57,37 @@ Rotate every value that was previously committed (DB, RabbitMQ, JWT, Stripe, SMT
 - One training run at a time per instance (`POST /analytics/models/retrain` returns the same run id while running). With
   several Analytics replicas each would train nightly; set `ML__TrainingEnabled=false` on all but one.
 - The image must contain `libiomp5.so` (OpenMP) or SSA fails at runtime with `Unable to load shared library 'MklImports'`.
+  `analytics-service` therefore publishes on a custom base image: column 6 of `deploy/services.csv` (`aspnet-ml`) points to
+  `deploy/base-images/aspnet-ml.Dockerfile` (aspnet:9.0 + libomp + `libiomp5.so` symlink). `deploy-azure.yml` builds it with docker,
+  pushes it to the ACR as `base/aspnet-ml:<sha256 of the Dockerfile, 12 chars>` only when that tag is missing, and passes it as
+  `ContainerBaseImage`. Rows with 5 columns keep `mcr.microsoft.com/dotnet/aspnet:9.0`. The CI runner installs `libomp5` before `dotnet test`.
+
+## Health probes (all 8 backend services and the gateway)
+
+Anonymous endpoints, no auth header needed. Configure Container Apps probes with these paths only:
+
+| Probe | Path | Meaning |
+|---|---|---|
+| Liveness | `/health/live` | process is up (no dependencies checked) |
+| Readiness | `/health/ready` | database reachable and RabbitMQ bus healthy (the gateway has no dependencies: live == ready) |
+| Startup | `/health/live` | same as liveness; allow a generous failure threshold while EF creates/migrates the schema |
+
+Port = the container `targetPort` of each app (8080). Example:
+
+```
+az containerapp update -n <app> -g ositopolar-rg --yaml probes.yaml   # probes: type Liveness/Readiness, httpGet path + port 8080
+```
+
+## Resilience and gateway QoS
+
+- Every inter-service `HttpClient` uses the standard resilience handler (`OsitoPolar.Shared.Events` -> `AddOsitoResilience`):
+  5 s per attempt, 15 s total, 3 retries with exponential backoff + jitter, circuit breaker (50 % failures over 30 s, min 10 calls, 15 s open).
+  Retries only for GET/HEAD/OPTIONS or requests carrying an `Idempotency-Key` header; POST/PUT/PATCH/DELETE without a key are never replayed.
+- Ownership/ACL lookups are cached in memory per replica: 5 min for hits, 30 s for misses (null / false / 0). Expect up to 5 min of staleness
+  after an ownership change.
+- Gateway (`ocelot.azure.json` and the repo `ocelot.json`): every route has `QoSOptions` (30 s timeout, breaker after 5 failures, 15 s open).
+
+## Database migrations (`Database__UseMigrations`)
+
+Default `false`: services keep `EnsureCreated()` (no behaviour change on existing Azure DBs). Set `Database__UseMigrations=true` on a service
+only after baselining its database (see `SCHEMA-CHANGES.md`, section "EF migrations baseline").

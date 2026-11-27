@@ -259,3 +259,53 @@ Notes:
 - Analytics' container image needs the OpenMP runtime (`libomp5`, symlinked as `libiomp5.so`) for ML.NET's MKL; see the
   BC-Analytics Dockerfile.
 - Equipment needs no schema change.
+
+# B6: EF migrations baseline
+
+Every backend service now has an EF Core migration that matches its **current model, including all B2-B5 schema
+additions** (generated with `dotnet ef` 9.0.6 from a design-time factory, local tool manifest `.config/dotnet-tools.json`).
+Startup behaviour is unchanged by default: `Database:UseMigrations` = `false` keeps `EnsureCreated()`.
+Set `Database__UseMigrations=true` to run `Database.Migrate()` instead.
+
+| Service (repo) | Migration id(s) to baseline |
+|---|---|
+| iam-service (BC-IAM) | `20261127154241_InitialCreate` |
+| profiles-service (BC-Profiles) | `20261127154405_InitialCreate` |
+| equipment-service (BC-Equipment) | `20261127154227_InitialCreate` |
+| workorders-service (BC-WorkOrders) | `20261127154334_InitialCreate` |
+| servicerequests-service (BC-ServiceRequest) | `20261127154301_InitialCreate` |
+| subscriptions-service (BC-Subscriptions) | `20261127154326_InitialCreate` |
+| notifications-service (BC-Notifications) | `20251113035253_InitialCreate` **and** `20261127154414_SyncModelB2toB5` (the repo already had an old InitialCreate; the second one adds `processed_messages`) |
+| analytics-service (BC-Analytics) | `20261127154348_InitialCreate` |
+
+## New (empty) database
+
+Just set `Database__UseMigrations=true` before the first start; `Migrate()` creates everything and the history table.
+
+## Existing Azure database (created by `EnsureCreated`)
+
+`Migrate()` on such a database would try to `CREATE TABLE` tables that already exist and fail, so baseline first. Per service:
+
+1. Make sure the schema equals the current model: apply the SQL of the B2, B3, B4 and B5 sections above that concern this
+   database (see the matrix in the B2 section; B4/B5 are Analytics only). `dotnet ef migrations script` (run in the API project)
+   prints the expected DDL if you want to compare.
+2. Create the history table and mark the migration(s) as applied (MySQL 8):
+
+   ```sql
+   CREATE TABLE IF NOT EXISTS `__EFMigrationsHistory` (
+     `MigrationId` varchar(150) NOT NULL,
+     `ProductVersion` varchar(32) NOT NULL,
+     PRIMARY KEY (`MigrationId`)
+   );
+   INSERT IGNORE INTO `__EFMigrationsHistory` (`MigrationId`, `ProductVersion`)
+   VALUES ('<id from the table above>', '9.0.6');   -- notifications: two rows
+   ```
+
+3. Deploy the service with `Database__UseMigrations=true`. Startup now runs `Migrate()`, which finds nothing pending.
+4. From then on, schema changes ship as new migrations (`dotnet ef migrations add <Name> --project <Svc>.API --startup-project <Svc>.API`)
+   and are applied automatically at startup while the flag is on. A unit test per service fails when the model drifts from
+   the snapshot without a migration.
+
+Rollback: set the flag back to `false` (or remove it); the service returns to `EnsureCreated()` and the history table is ignored.
+Do not enable the flag on a database that was not baselined (or whose schema deviates from the model): startup logs the
+migration error and the service runs without the missing schema.
