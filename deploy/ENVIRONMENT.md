@@ -23,6 +23,13 @@ Legend: R = required (startup throws if empty), O = optional feature.
 | iam-service | `ServiceUrls__WorkOrdersService` (base URL of workorders-service; without it nobody gets the `technician` role) | O (needed for the technician portal) |
 | iam-service | `Contact__Company`, `Contact__Email`, `Contact__Phone`, `Contact__Address`, `Contact__Hours` (public `GET /api/v1/contact`; defaults are the demo company data) | O |
 | notifications-service | `MailerSend__SmtpUsername`, `MailerSend__SmtpPassword` | R for email |
+| analytics-service | `Telemetry__RawRetentionDays` (raw readings kept this many days; default 30) | O |
+| analytics-service | `Telemetry__RollupIntervalMinutes` (hourly rollup + purge cadence; default 5) | O |
+| analytics-service | `Telemetry__RollupLookbackHours` (rollup recomputes hours of readings ingested in this window; default 24) | O |
+| analytics-service | `Telemetry__DeleteBatchSize` (rows per retention delete batch; default 5000) | O |
+| analytics-service | `Telemetry__MaxBatchSize` (max readings per batch request; default 1000) | O |
+| analytics-service | `Telemetry__MaxFutureMinutes` (clock-skew allowance for future timestamps; default 5) | O |
+| TelemetrySimulator (tool, not deployed) | `TELEMETRY_SERVICE_TOKEN` (role=service JWT used by `--mode post`) | O |
 | api-gateway | none | - |
 
 Container Apps example (do not paste real values in git):

@@ -164,3 +164,46 @@ Notes:
 - Enum additions (`EServiceType`: Maintenance, Repair, Inspection, Emergency) are code-only: the column is an int.
 - To let a technician sign in: create the IAM user, then `PUT /api/v1/technicians/{id}/user {"userId": <iam user id>}`
   as a provider/admin. IAM puts `role=technician` in the next token.
+
+# Schema changes for B4 (telemetry)
+
+Only the Analytics database changes. Apply **before** deploying `feat/b4-telemetry` (ingestion, the rollup job and
+the readings/summaries/overview queries read these tables). MySQL 8, run once. The old `temperature_readings` and
+`energy_readings` tables are left untouched (no longer read or written).
+
+```sql
+CREATE TABLE IF NOT EXISTS telemetry_readings (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  equipment_id INT NOT NULL,
+  metric VARCHAR(20) NOT NULL,          -- temperature | energy | door_open | defrost
+  ts DATETIME(6) NOT NULL,              -- UTC
+  `value` DOUBLE NOT NULL,
+  unit VARCHAR(20) NOT NULL,
+  quality VARCHAR(20) NULL,
+  created_at DATETIME(6) NOT NULL,
+  UNIQUE KEY ux_telemetry_readings_key (equipment_id, metric, ts),
+  KEY ix_telemetry_readings_created_at (created_at),
+  KEY ix_telemetry_readings_ts (ts)
+);
+
+CREATE TABLE IF NOT EXISTS telemetry_hourly (
+  equipment_id INT NOT NULL,
+  metric VARCHAR(20) NOT NULL,
+  `hour` DATETIME(6) NOT NULL,          -- UTC hour start
+  `min` DOUBLE NOT NULL,
+  `max` DOUBLE NOT NULL,
+  `avg` DOUBLE NOT NULL,
+  `count` INT NOT NULL,
+  PRIMARY KEY (equipment_id, metric, `hour`)
+);
+```
+
+Notes:
+- The unique key makes ingestion idempotent: replays and event redeliveries are counted as `duplicates`.
+- `telemetry_hourly` is maintained by a background job in Analytics (every `Telemetry__RollupIntervalMinutes`,
+  recomputing hours of readings ingested in the last `Telemetry__RollupLookbackHours`). Raw rows older than
+  `Telemetry__RawRetentionDays` are deleted in batches; rollups are kept.
+- Demo/backfill: `BC-Analytics/tools/TelemetrySimulator` can write an `INSERT IGNORE` seed (`--mode sql`) or post to
+  `POST /api/v1/analytics/readings:batch` (`--mode post`). Run the rollup job (or wait one interval) after seeding.
+- Equipment needs no schema change (it stores no time series); `CurrentTemperature` is refreshed from fresh readings.
+- Analytics now consumes `EquipmentReadingsRecorded` from RabbitMQ (queue created automatically by MassTransit).

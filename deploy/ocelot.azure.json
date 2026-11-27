@@ -469,6 +469,20 @@
       ]
     },
     {
+      "UpstreamPathTemplate": "/api/v1/analytics/readings:batch",
+      "UpstreamHttpMethod": [
+        "POST"
+      ],
+      "DownstreamPathTemplate": "/api/v1/analytics/readings:batch",
+      "DownstreamScheme": "https",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "analytics-service.blackisland-01300cb2.centralus.azurecontainerapps.io",
+          "Port": 443
+        }
+      ]
+    },
+    {
       "UpstreamPathTemplate": "/api/v1/analytics/{everything}",
       "UpstreamHttpMethod": [
         "GET",

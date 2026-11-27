@@ -21,9 +21,9 @@ Score: 71 distinct frontend calls. Before B3a: 23 OK. After B3a: 58 OK, 4 ADAPT,
 
 | # | Frontend call | Gateway route | Service endpoint | Status | Notes |
 |---|---|---|---|---|---|
-| 1 | `GET /analytics/equipments/{id}/readings` | analytics/{everything} | Analytics same | OK | content is B4/B5 |
-| 2 | `GET /analytics/equipments/{id}/summaries` | analytics | Analytics same | OK | B4 |
-| 3 | `GET /analytics/equipments/overview` | analytics | Analytics same | OK | stub until B4 |
+| 1 | `GET /analytics/equipments/{id}/readings` | analytics/{everything} | Analytics same | OK | B4: reads `telemetry_readings`; `type=temperature\|energy\|door_open\|defrost\|all`; `hours`<=720, `limit`<=5000 (clamped) |
+| 2 | `GET /analytics/equipments/{id}/summaries` | analytics | Analytics same | OK | B4: daily stats from hourly rollups (lag <= rollup interval); `days`<=365 |
+| 3 | `GET /analytics/equipments/overview` | analytics | Analytics same | OK | B4: real per-equipment `lastTemperature`, `status`, `timeInRangePct` (24h), `readingsCount`, `lastSeen` + fleet summary; <=200 ids |
 | 4 | `GET /equipments` | equipments | Equipment `GET /equipments` | OK | caller's equipment, paged |
 | 5 | `GET /equipments/{id}` | equipments | same | OK | owner/provider of it, admin, service |
 | 6 | `GET /equipments/owners/{ownerId}` | equipments | `GET /equipments/owners/{ownerId}` | OK | `ownerId` = owner **profile** id (self) or service/admin |
@@ -31,7 +31,7 @@ Score: 71 distinct frontend calls. Before B3a: 23 OK. After B3a: 58 OK, 4 ADAPT,
 | 8 | `PATCH /equipments/{id}/operations` | equipments | same | OK | |
 | 9 | `PUT /equipments/{id}` | equipments | same | OK | |
 | 10 | `DELETE /equipments/{id}` | equipments | same | OK | |
-| 11 | `POST /equipments/{id}/readings` | equipments | same | OK | now **202** `{status:"accepted", persisted:false, ...}`; nothing stored until B4; do not read `id` |
+| 11 | `POST /equipments/{id}/readings` | equipments | same | OK | B4: **202** `{accepted:true}`; published as `EquipmentReadingsRecorded` to Analytics; fresh temperature updates `currentTemperature`; types temperature/energy/door_open/defrost; do not read `id` |
 | 12 | `GET /technicians` | technicians | WorkOrders `GET /technicians` | OK | paged |
 | 13 | `GET /technicians/{id}` | technicians | same | OK | |
 | 14 | `POST /technicians` | technicians | same | OK | |
@@ -100,7 +100,7 @@ Score: 71 distinct frontend calls. Before B3a: 23 OK. After B3a: 58 OK, 4 ADAPT,
 2. Rental: checkout instead of draft/submit; hide contracts/payments pages (GAP) or keep them demo-only.
 3. Plan upgrade: handle 402 by calling `create-checkout-session`.
 4. Sign-up: send plan fields (paid registration).
-5. Readings POST: expect 202 without `id`.
+5. Readings POST: expect 202 `{accepted:true}` without `id` (B4).
 6. Read `detail` from problem+json instead of `message`.
 7. Technician checklist ids are numbers; technician equipment cards lack temperature data.
 
@@ -109,7 +109,7 @@ Score: 71 distinct frontend calls. Before B3a: 23 OK. After B3a: 58 OK, 4 ADAPT,
 ServiceRequest, WorkOrders, Notifications and Analytics called `/api/v1/equipment/{id}` (singular, 404 in prod, so
 service-request creation failed on "Equipment not found"). They now use `/api/v1/equipments/{id}` and
 `/api/v1/equipments/owners/{ownerId}`; Equipment allows `role=service` to read any equipment.
-Still broken (B4, Analytics overview): `/api/v1/equipment/stats*` routes do not exist in Equipment; WorkOrders'
+Fixed in B4: Analytics no longer calls the non-existent `/api/v1/equipment/stats*` routes. Still broken: WorkOrders'
 `PUT /equipments/{id}/status` has no endpoint (the call is unused).
 
 ## Product decisions taken (safest minimal)
@@ -119,3 +119,13 @@ Still broken (B4, Analytics overview): `/api/v1/equipment/stats*` routes do not 
 - Service request `clientId` = owner profile id, set by the server.
 - Work-order DELETE only for `created`/`cancelled`; technician DELETE blocked while they have open work.
 - Contact data is configuration with the demo company as default.
+
+## Telemetry ingestion (B4)
+
+| Call | Gateway route | Auth | Response |
+|---|---|---|---|
+| `POST /analytics/equipments/{id}/readings` | analytics/{everything} | service, admin or equipment owner | 202 `{accepted, duplicates, rejected[]}`; 400 ProblemDetails when invalid |
+| `POST /analytics/readings:batch` (array, 1..1000) | explicit route (POST only) | service, admin or owner of every equipment in the batch | 202 `{accepted, duplicates, rejected[]}`; 400 when empty/oversized/all rejected |
+
+Reading: `{equipmentId?, metric: temperature|energy|door_open|defrost, value, unit?, timestamp (UTC, required, <= now+5min), quality?}`.
+Idempotent on `(equipmentId, metric, timestamp)`.
