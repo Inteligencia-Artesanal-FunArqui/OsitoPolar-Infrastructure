@@ -129,3 +129,20 @@ Fixed in B4: Analytics no longer calls the non-existent `/api/v1/equipment/stats
 
 Reading: `{equipmentId?, metric: temperature|energy|door_open|defrost, value, unit?, timestamp (UTC, required, <= now+5min), quality?}`.
 Idempotent on `(equipmentId, metric, timestamp)`.
+
+## Real ML (B5)
+
+All under `analytics/{everything}` (explicit routes for `models` and `models/retrain`). Reads: service, admin, or the
+owner/provider that owns the equipment. Admin routes: admin or service only.
+
+| Call | Response |
+|---|---|
+| `GET /analytics/equipments/{id}/forecast?horizonHours=24&confidence=0.9` (horizon 1..48, confidence 0.5..0.99) | `{generatedAt, model:{kind, version, trainedAt, trainedThrough, metrics{mae,rmse,mape,baseline_mae,baseline_rmse,baseline_mape,interval_coverage,holdout_steps}}, points:[{ts, value, lower, upper}], insufficientData, reason}`; points every 15 min starting after `now`; `insufficientData=true` + empty points when there is no recent telemetry (>3 h old) or fewer than ~3 days of contiguous data |
+| `GET /analytics/equipments/{id}/anomalies?days=7` (1..30) | `{days, scannedAt, insufficientData, items:[{id, ts, kind: spike\|change_point\|drift\|door_open, score, severity: info\|warning\|critical, acknowledged}]}` newest first; persisted, idempotent on (equipment, ts, kind); **replaces the old single-object heuristic response** |
+| `GET /analytics/equipments/{id}/maintenance-forecast` | `{generatedAt, riskScore 0..1, riskLevel: low\|moderate\|high\|critical, predictedWindowDays, topFactors:[{feature, value, contribution, description}], recommendedAction, model:{kind: ml\|rule_based, version}, insufficientData, reason}`; **replaces the old 0..100 `MaintenanceForecast` object** |
+| `GET /analytics/models` | `{items:[{equipmentId\|null, kind, version, trainedAt, metrics, sizeBytes}], lastRun}` |
+| `POST /analytics/models/retrain` | **202** `{runId, status, alreadyRunning, startedAt}`; while a run is in progress the same `runId` is returned with `alreadyRunning=true` |
+| `GET /maintenance-notifications/forecast/{equipmentId}` (Equipment) | now delegates to Analytics via service token: `{equipmentId, equipmentName, source: analytics\|fallback_rule, status: ok\|due_soon\|overdue\|unknown, nextMaintenanceDue, daysUntilMaintenance, riskScore, riskLevel, predictedWindowDays, topFactors, recommendedAction, model, insufficientData}`; `fallback_rule` (installation + 90 d, adds `lastMaintenanceDate`, `maintenanceIntervalDays`) only when Analytics is unreachable |
+
+Limitations: the risk classifier is trained on **synthetic** simulator data (see `BC-Analytics` docs below); `POST /maintenance-notifications/check-and-notify`
+still uses the 90-day rule (not part of B5).

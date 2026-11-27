@@ -207,3 +207,55 @@ Notes:
   `POST /api/v1/analytics/readings:batch` (`--mode post`). Run the rollup job (or wait one interval) after seeding.
 - Equipment needs no schema change (it stores no time series); `CurrentTemperature` is refreshed from fresh readings.
 - Analytics now consumes `EquipmentReadingsRecorded` from RabbitMQ (queue created automatically by MassTransit).
+
+# B5 (real ML): Analytics
+
+Analytics database only. Apply **before** deploying `feat/b5-ml` (EnsureCreated will not add tables to an existing
+database). MySQL 8, run once. Blobs are small (SSA forecaster ~tens of KB, risk classifier ~100-300 KB).
+
+```sql
+CREATE TABLE IF NOT EXISTS ml_models (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  equipment_id INT NULL,                 -- NULL = global model (risk_classifier)
+  kind VARCHAR(32) NOT NULL,             -- ssa_forecaster | risk_classifier
+  version INT NOT NULL,
+  trained_at DATETIME(6) NOT NULL,
+  data_end DATETIME(6) NULL,             -- last grid timestamp the forecaster was fitted on
+  step_minutes INT NOT NULL,
+  max_horizon_steps INT NOT NULL,
+  metrics_json LONGTEXT NOT NULL,
+  `blob` LONGBLOB NOT NULL,
+  UNIQUE KEY ux_ml_models_key (equipment_id, kind, version)
+);
+
+CREATE TABLE IF NOT EXISTS forecast_results (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  equipment_id INT NOT NULL,
+  generated_at DATETIME(6) NOT NULL,
+  horizon_hours INT NOT NULL,
+  confidence DOUBLE NOT NULL,
+  model_version INT NOT NULL,
+  points_json LONGTEXT NOT NULL,
+  KEY ix_forecast_results_equipment_generated (equipment_id, generated_at)
+);
+
+CREATE TABLE IF NOT EXISTS anomaly_events (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  equipment_id INT NOT NULL,
+  ts DATETIME(6) NOT NULL,
+  kind VARCHAR(20) NOT NULL,             -- spike | change_point | drift | door_open
+  score DOUBLE NOT NULL,
+  severity VARCHAR(10) NOT NULL,         -- info | warning | critical
+  acknowledged TINYINT(1) NOT NULL DEFAULT 0,
+  created_at DATETIME(6) NOT NULL,
+  UNIQUE KEY ux_anomaly_events_key (equipment_id, ts, kind)
+);
+```
+
+Notes:
+- (ml_models: MySQL allows several NULL `equipment_id` rows under the unique key; the code assigns increasing versions
+  per (equipment, kind), so global versions never collide.)
+- Old model versions are pruned to `ML__KeepModelVersions` (default 3); forecast_results older than 2 days are deleted on write.
+- Analytics' container image needs the OpenMP runtime (`libomp5`, symlinked as `libiomp5.so`) for ML.NET's MKL; see the
+  BC-Analytics Dockerfile.
+- Equipment needs no schema change.
