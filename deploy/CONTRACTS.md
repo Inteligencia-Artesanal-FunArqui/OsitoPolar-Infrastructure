@@ -146,3 +146,47 @@ owner/provider that owns the equipment. Admin routes: admin or service only.
 
 Limitations: the risk classifier is trained on **synthetic** simulator data (see `BC-Analytics` docs below); `POST /maintenance-notifications/check-and-notify`
 still uses the 90-day rule (not part of B5).
+
+## First-time 2FA without a JWT (B8)
+
+Sign-in for an account that has not set up 2FA yet answers `200` **without a token**:
+
+```json
+{
+  "requiresTwoFactorSetup": true,
+  "username": "owner@example.com",
+  "challengeToken": "<signed, 5 min>",
+  "setupToken": "<signed, 10 min, purpose=2fa_setup>",
+  "qrCodeDataUrl": "data:image/png;base64,...",
+  "manualEntryKey": "JBSW Y3DP EHPK 3PXP",
+  "message": "First login detected. ..."
+}
+```
+
+`setupToken` is an HMAC-signed token (same key as the JWT secret, separate signing domain) bound to that username,
+`purpose=2fa_setup`, valid 10 minutes. It is **not** a JWT and is accepted nowhere except the two endpoints below.
+
+| Endpoint | Body (JSON, camelCase) | Notes |
+|---|---|---|
+| `POST /api/v1/authentication/initiate-2fa` | `{ "username": "...", "setupToken": "..." }` | Returns `{ qrCodeDataUrl, manualEntryKey, message }` for the secret already stored at sign-in (nothing is regenerated). Use it to re-show the QR if the user lost the page. |
+| `POST /api/v1/authentication/enable-2fa` | `{ "username": "...", "code": "123456", "setupToken": "..." }` | Validates the TOTP code and enables 2FA. `200 { message }`. Does not return a login token: continue with sign-in again (now `requires2FA`) and `verify-2fa`. |
+| `POST /api/v1/authentication/verify-2fa` (unchanged) | `{ "username", "code", "challengeToken" }` | Shortest path: validates the code, enables 2FA on first setup **and returns the normal login payload with the JWT**. Prefer this to finish the first-time flow. |
+
+Rules: a JWT caller keeps the previous behaviour (setupToken ignored). Without a JWT a missing/invalid/expired token is
+`401`; a token issued for another user, or for an account whose 2FA is already enabled, is `403`; five wrong codes in
+10 minutes for that user is `429` (`Retry-After`). `disable-2fa` and `2fa-status` still require a JWT.
+
+Recommended frontend flow: sign-in -> show `qrCodeDataUrl`/`manualEntryKey` -> user types the code -> `verify-2fa`
+(`username`, `code`, `challengeToken`) -> store `token`. Use `setupToken` with `initiate-2fa`/`enable-2fa` only if the UI
+wants those separate steps.
+
+## Telemetry-driven current temperature and analytics reads (B8)
+
+- Analytics publishes `EquipmentTemperatureObserved { eventId, equipmentId, temperature, observedAt }` (latest accepted
+  temperature per equipment per `POST /analytics/readings:batch` or `.../equipments/{id}/readings` call); Equipment applies
+  it only if `observedAt` is newer than its stored `last_reading_at` (and not older than 1 h), so `GET /equipments/{id}`
+  `currentTemperature` follows telemetry. Equipment's own reading endpoint uses the same rule.
+- `GET /analytics/equipments/{id}/health` reads raw `telemetry_readings` (temperature, newest 5000 in the window) and
+  `GET /analytics/equipments/{id}/costs` reads `telemetry_hourly` energy (kWh = avg x count per hour); the legacy
+  temperature/energy tables are no longer read.
+- The gateway no longer exposes `/api/v1/plans` (never had a downstream endpoint); plans live under `/api/v1/subscriptions`.
