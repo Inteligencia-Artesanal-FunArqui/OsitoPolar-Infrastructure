@@ -126,3 +126,41 @@ No schema change.
 | Notifications | yes | no | |
 | Equipment | no | yes | |
 | IAM | no | no | |
+
+# Schema changes for B3 (contracts)
+
+Only WorkOrders changes. Apply **before** deploying `feat/b3-contracts` (the technician portal and the
+technician link read these on first use). MySQL 8, run once.
+
+```sql
+ALTER TABLE technicians ADD COLUMN user_id INT NULL;
+CREATE INDEX ix_technicians_user_id ON technicians (user_id);
+
+CREATE TABLE IF NOT EXISTS work_order_checklist_items (
+  id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  work_order_id INT NOT NULL,
+  label VARCHAR(200) NOT NULL,
+  done TINYINT(1) NOT NULL DEFAULT 0,
+  sort_order INT NOT NULL DEFAULT 0,
+  KEY ix_checklist_work_order (work_order_id)
+);
+
+CREATE TABLE IF NOT EXISTS technician_inventory_items (
+  id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  technician_id INT NOT NULL,
+  kind VARCHAR(20) NOT NULL,
+  name VARCHAR(200) NOT NULL,
+  sku VARCHAR(50) NOT NULL,
+  quantity DECIMAL(10,2) NOT NULL,
+  min_quantity DECIMAL(10,2) NOT NULL,
+  unit VARCHAR(10) NOT NULL,
+  KEY ix_inventory_technician (technician_id)
+);
+```
+
+Notes:
+- Checklist rows are created lazily from a per service-type template the first time a technician opens an order.
+- `technician_inventory_items` starts empty (the portal returns `[]`); fill it by SQL or a future admin screen.
+- Enum additions (`EServiceType`: Maintenance, Repair, Inspection, Emergency) are code-only: the column is an int.
+- To let a technician sign in: create the IAM user, then `PUT /api/v1/technicians/{id}/user {"userId": <iam user id>}`
+  as a provider/admin. IAM puts `role=technician` in the next token.

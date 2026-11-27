@@ -20,6 +20,8 @@ Legend: R = required (startup throws if empty), O = optional feature.
 | iam-service | `Stripe__SecretKey` (registration payments) | O |
 | subscriptions-service, equipment-service | `Payments__AllowedRedirectOrigins` (comma-separated frontend origins, e.g. `https://app.example.com`; checkout success/cancel URLs must start with one of them. Unset = `http://localhost:5173` only) | R for checkout |
 | iam-service | `TwoFactor__RequireChallenge` (`true` once the frontend sends `challengeToken` to verify-2fa; default `false`) | O |
+| iam-service | `ServiceUrls__WorkOrdersService` (base URL of workorders-service; without it nobody gets the `technician` role) | O (needed for the technician portal) |
+| iam-service | `Contact__Company`, `Contact__Email`, `Contact__Phone`, `Contact__Address`, `Contact__Hours` (public `GET /api/v1/contact`; defaults are the demo company data) | O |
 | notifications-service | `MailerSend__SmtpUsername`, `MailerSend__SmtpPassword` | R for email |
 | api-gateway | none | - |
 
