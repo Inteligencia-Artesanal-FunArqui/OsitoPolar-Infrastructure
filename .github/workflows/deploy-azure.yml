@@ -75,7 +75,7 @@ jobs:
             if [ "$FORCE" = all ] || [[ ",$FORCE," == *",$app,"* ]]; then want=yes
             elif [ -z "$FORCE" ] && [ "$current" != "$sha" ]; then want=yes; fi
             echo "$app $repo@$branch sha=$sha desplegado=${current:-?} -> $want"
-            [ "$want" = yes ] && echo "$app,$repo,$branch,$dir,$proj,$sha" >> plan.txt
+            if [ "$want" = yes ]; then echo "$app,$repo,$branch,$dir,$proj,$sha" >> plan.txt; fi
           done
           echo "count=$(wc -l < plan.txt)" >> "$GITHUB_OUTPUT"
 
@@ -86,6 +86,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p ws/services ws/deploy-certs
+          # NOTE: Shared.Events is cloned unpinned (HEAD); pinning a ref is out of scope for now.
           git clone -q --depth 1 "https://github.com/$ORG/OsitoPolar.Shared.Events.git" ws/services/OsitoPolar.Shared.Events
           cp -r ws/services/OsitoPolar.Shared.Events ws/OsitoPolar.Shared.Events
           cp deploy/Directory.Build.props ws/
@@ -110,6 +111,15 @@ jobs:
           while IFS=, read -r app repo branch dir proj sha; do
             [ "$app" = frontend ] && continue
             echo "::group::$app ($repo@$branch $sha)"
+            # Test gate: run any *.Tests.csproj in the repo; a failure skips the publish.
+            tests_ok=yes
+            while IFS= read -r t; do
+              dotnet test "$t" -c Release --nologo || tests_ok=no
+            done < <(find "ws/services/$repo" -name '*.Tests.csproj')
+            if [ "$tests_ok" = no ]; then
+              echo "::error::Tests fallaron en $app, se omite el despliegue"; failed="$failed $app"
+              echo "::endgroup::"; continue
+            fi
             if dotnet publish "ws/services/$repo/$dir/$proj.csproj" -c Release /t:PublishContainer \
                  -p:ContainerRegistry=$ACR.azurecr.io -p:ContainerRepository=$app -p:ContainerImageTag=$sha \
                  -p:ContainerBaseImage=mcr.microsoft.com/dotnet/aspnet:9.0 \
