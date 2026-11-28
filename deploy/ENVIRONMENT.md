@@ -1,8 +1,11 @@
 # Service environment variables (names only)
 
-Secrets are no longer committed in `appsettings.json` (values are empty). Set them as
-Azure Container Apps secrets and reference them as env vars (ASP.NET `Section__Key` form).
-Services fail fast at startup if a required one is missing.
+**B9: zero manual Azure work.** `appsettings.json` of every service again carries working defaults (the DB and RabbitMQ defaults of the
+previous deploy branches, the shared JWT secret, Stripe keys, `ServiceUrls` pointing at the container apps' https FQDNs, redirect origins of
+the Azure frontend + localhost). Env vars / Container Apps secrets still override any of them (ASP.NET `Section__Key`), so anything already set
+in Azure keeps winning. Nothing has to be set for the services to boot; the table below lists what can be overridden.
+Every service upgrades its own database schema at startup (see `SCHEMA-CHANGES.md`, "B9"); `Database__AutoUpgrade=false` disables it.
+There is no SMTP service: Notifications skips e-mail sending (logged) unless `EmailProviders__MailerSend__*` credentials are set.
 
 Legend: R = required (startup throws if empty), O = optional feature.
 
