@@ -56,7 +56,9 @@ jobs:
           set -euo pipefail
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends libomp5
-          lib=$(ls /usr/lib/llvm-*/lib/libomp.so.5 | head -1)
+          # path differs per distro (llvm-N/lib or the multiarch dir); search instead of guessing
+          lib=$(find /usr/lib /usr/lib64 -name "libomp.so.5*" 2>/dev/null | head -1)
+          [ -n "$lib" ] || { echo "::error::libomp.so.5 not found"; exit 1; }
           sudo ln -sf "$lib" /usr/lib/x86_64-linux-gnu/libiomp5.so
           ls -l /usr/lib/x86_64-linux-gnu/libiomp5.so
 
