@@ -51,6 +51,15 @@ jobs:
         with:
           dotnet-version: "9.0.x"
 
+      - name: Instalar OpenMP (ML.NET lo necesita en los tests de Analytics)
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libomp5
+          lib=$(ls /usr/lib/llvm-*/lib/libomp.so.5 | head -1)
+          sudo ln -sf "$lib" /usr/lib/x86_64-linux-gnu/libiomp5.so
+          ls -l /usr/lib/x86_64-linux-gnu/libiomp5.so
+
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -63,7 +72,7 @@ jobs:
           set -euo pipefail
           az extension add --name containerapp --upgrade -y --only-show-errors >/dev/null
           : > plan.txt
-          grep -v '^#' deploy/services.csv | while IFS=, read -r app repo branch dir proj; do
+          grep -v '^#' deploy/services.csv | while IFS=, read -r app repo branch dir proj base; do
             [ -z "$app" ] && continue
             sha=$(git ls-remote "https://github.com/$ORG/$repo.git" "refs/heads/$branch" | cut -c1-12)
             if [ "$app" = frontend ]; then
@@ -75,7 +84,7 @@ jobs:
             if [ "$FORCE" = all ] || [[ ",$FORCE," == *",$app,"* ]]; then want=yes
             elif [ -z "$FORCE" ] && [ "$current" != "$sha" ]; then want=yes; fi
             echo "$app $repo@$branch sha=$sha desplegado=${current:-?} -> $want"
-            [ "$want" = yes ] && echo "$app,$repo,$branch,$dir,$proj,$sha" >> plan.txt
+            if [ "$want" = yes ]; then echo "$app,$repo,$branch,$dir,$proj,${base:-},$sha" >> plan.txt; fi
           done
           echo "count=$(wc -l < plan.txt)" >> "$GITHUB_OUTPUT"
 
@@ -86,6 +95,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p ws/services ws/deploy-certs
+          # NOTE: Shared.Events is cloned unpinned (HEAD); pinning a ref is out of scope for now.
           git clone -q --depth 1 "https://github.com/$ORG/OsitoPolar.Shared.Events.git" ws/services/OsitoPolar.Shared.Events
           cp -r ws/services/OsitoPolar.Shared.Events ws/OsitoPolar.Shared.Events
           cp deploy/Directory.Build.props ws/
@@ -93,12 +103,32 @@ jobs:
           # Certificado cliente desechable: el driver MySQL de Oracle lo exige para validar la CA del servidor.
           openssl req -x509 -newkey rsa:2048 -nodes -days 30 -subj "/CN=ositopolar-client" \
             -keyout ws/deploy-certs/client-key.pem -out ws/deploy-certs/client-cert.pem 2>/dev/null
-          while IFS=, read -r app repo branch dir proj sha; do
+          while IFS=, read -r app repo branch dir proj base sha; do
             [ -d "ws/services/$repo" ] || git clone -q --depth 1 -b "$branch" "https://github.com/$ORG/$repo.git" "ws/services/$repo"
           done < plan.txt
           if grep -q '^api-gateway,' plan.txt; then
             cp deploy/ocelot.azure.json ws/services/OsitoPolar-Api-Gateway/API-Gateway/ocelot.json
           fi
+
+      - name: Imágenes base (solo si cambió su Dockerfile)
+        if: steps.plan.outputs.count != '0'
+        run: |
+          set -euo pipefail
+          : > bases.env
+          while IFS= read -r key; do
+            [ -z "$key" ] && continue
+            df="deploy/base-images/$key.Dockerfile"
+            hash=$(sha256sum "$df" | cut -c1-12)
+            img="$ACR.azurecr.io/base/$key:$hash"
+            if az acr repository show -n "$ACR" --image "base/$key:$hash" -o none 2>/dev/null; then
+              echo "base $key:$hash ya existe en el ACR"
+            else
+              az acr login -n "$ACR" --only-show-errors
+              docker build -f "$df" -t "$img" deploy/base-images
+              docker push "$img"
+            fi
+            echo "$key=$img" >> bases.env
+          done < <(cut -d, -f6 plan.txt | sort -u)
 
       - name: Construir, subir y actualizar servicios
         if: steps.plan.outputs.count != '0'
@@ -107,12 +137,23 @@ jobs:
           export DOTNET_CONTAINER_REGISTRY_UNAME=00000000-0000-0000-0000-000000000000
           export DOTNET_CONTAINER_REGISTRY_PWORD=$(az acr login -n "$ACR" --expose-token --query accessToken -o tsv --only-show-errors)
           failed=""
-          while IFS=, read -r app repo branch dir proj sha; do
+          while IFS=, read -r app repo branch dir proj base sha; do
             [ "$app" = frontend ] && continue
             echo "::group::$app ($repo@$branch $sha)"
+            # Test gate: run any *.Tests.csproj in the repo; a failure skips the publish.
+            tests_ok=yes
+            while IFS= read -r t; do
+              dotnet test "$t" -c Release --nologo || tests_ok=no
+            done < <(find "ws/services/$repo" -name '*.Tests.csproj')
+            if [ "$tests_ok" = no ]; then
+              echo "::error::Tests fallaron en $app, se omite el despliegue"; failed="$failed $app"
+              echo "::endgroup::"; continue
+            fi
+            base_img=mcr.microsoft.com/dotnet/aspnet:9.0
+            if [ -n "$base" ]; then base_img=$(grep "^$base=" bases.env | cut -d= -f2-); fi
             if dotnet publish "ws/services/$repo/$dir/$proj.csproj" -c Release /t:PublishContainer \
                  -p:ContainerRegistry=$ACR.azurecr.io -p:ContainerRepository=$app -p:ContainerImageTag=$sha \
-                 -p:ContainerBaseImage=mcr.microsoft.com/dotnet/aspnet:9.0 \
+                 -p:ContainerBaseImage=$base_img \
                && az containerapp update -n "$app" -g "$RG" --image "$ACR.azurecr.io/$app:$sha" --only-show-errors -o none; then
               echo "OK $app"
             else
@@ -128,7 +169,7 @@ jobs:
           set -euo pipefail
           line=$(grep '^frontend,' plan.txt || true)
           [ -z "$line" ] && { echo "Frontend sin cambios"; exit 0; }
-          IFS=, read -r app repo branch dir proj sha <<< "$line"
+          IFS=, read -r app repo branch dir proj base sha <<< "$line"
           cd "ws/services/$repo"
           cat > public/staticwebapp.config.json <<'JSON'
           {"navigationFallback":{"rewrite":"/index.html","exclude":["/assets/*","/*.{css,js,png,jpg,jpeg,gif,svg,ico,webp,json,woff,woff2}"]}}
