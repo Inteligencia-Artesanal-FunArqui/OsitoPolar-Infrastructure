@@ -185,6 +185,7 @@ jobs:
       - name: Verificación
         if: steps.plan.outputs.count != '0'
         run: |
-          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 120 "https://api-gateway.$CA_DOMAIN/api/v1/subscriptions/1")
-          echo "Gateway /api/v1/subscriptions/1 -> $code"
+          # protected routes answer 401 now; check readiness + the public pricing endpoint instead
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 120 "https://api-gateway.$CA_DOMAIN/api/v1/subscriptions?userType=owner")
+          echo "Gateway /api/v1/subscriptions?userType=owner -> $code"
           [ "$code" = 200 ]
