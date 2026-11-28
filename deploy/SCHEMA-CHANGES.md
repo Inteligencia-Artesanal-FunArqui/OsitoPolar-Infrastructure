@@ -337,3 +337,15 @@ ALTER TABLE users ADD COLUMN two_factor_setup_pending TINYINT(1) NOT NULL DEFAUL
 ```
 
 Rollback: `ALTER TABLE users DROP COLUMN two_factor_setup_pending;`
+
+# B9: Automatic schema upgrade (no manual SQL)
+
+All the SQL in the sections above (B2-B8) is now applied automatically. After `EnsureCreated()` every service runs
+`OsitoPolar.Shared.Schema.SchemaUpgrader` (Shared.Events): it derives the expected tables, columns and indexes from the EF model, reads
+`information_schema`, and applies only what is missing: `CREATE TABLE`, `ALTER TABLE ... ADD COLUMN` (NOT NULL columns get a default so existing
+rows are valid) and `CREATE [UNIQUE] INDEX`. It never drops or alters anything and is idempotent; a step that fails (for example a unique index over
+duplicate rows) is logged as a warning and skipped, it never stops the service. Backfills: Subscriptions marks existing `payments` /
+`service_payments` as already published and copies `stripe_transaction_id` into `service_payments.stripe_session_id` when those columns are added.
+Skipped when `Database:UseMigrations=true` (Migrate owns the schema) or `Database:AutoUpgrade=false`.
+
+B9 also adds IAM `users.registration_session_id VARCHAR(255) NULL` + unique index `ux_users_registration_session` (migration `AddRegistrationSessionId`).

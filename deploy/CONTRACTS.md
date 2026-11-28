@@ -166,3 +166,28 @@ still uses the 90-day rule (not part of B5).
 - `POST /authentication/disable-2fa` body is now `{ "username", "code" }`: `400` without code, `401` on a wrong code, `429` + `Retry-After`
   after 5 wrong codes in 10 minutes.
 - Every service and the gateway expose `Retry-After` to browsers (`Access-Control-Expose-Headers`).
+
+## Paid registration (B9)
+
+All plans are paid; there is no e-mail service. Flow: create checkout -> Stripe -> complete registration -> sign in.
+
+1. `POST /authentication/create-registration-checkout` (anonymous; `sign-up` is an alias)
+   `{ "planId": 4, "userType": "Provider", "successUrl": "<origin>/sign-up/complete", "cancelUrl": "<origin>/sign-up?canceled=1" }`
+   - `successUrl`/`cancelUrl` origins must be in `Payments:AllowedRedirectOrigins` (Azure frontend, `http://localhost:5173`, `http://127.0.0.1:5173`), else `400 {message:"Redirect URL is not allowed"}`.
+   - The backend appends `?session_id={CHECKOUT_SESSION_ID}` to `successUrl` (send it without a query).
+   - `200 { sessionId, checkoutUrl, planName, amount }`; owner plans are 1-3, provider plans 4-6 (`400` otherwise).
+2. `POST /authentication/complete-registration` (anonymous; optional `Idempotency-Key` header is accepted but the Stripe session id is the real idempotency key)
+   ```json
+   { "sessionId": "cs_...", "username": "ana@x.com", "firstName": "Ana", "lastName": "Lopez", "email": "ana@x.com",
+     "street": "Calle", "number": "1", "city": "Lima", "postalCode": "15000", "country": "PE",
+     "companyName": "Acme", "taxId": "20123456789", "password": "Secreto123" }
+   ```
+   `companyName` and `taxId` are for providers only. `password` is optional: min 8 chars with a letter and a digit (`400` otherwise); when absent the backend generates one.
+   - `200 { "success": true, "message": "...", "userId": 12, "username": "ana@x.com", "userType": "Provider", "email": "ana@x.com", "replayed": false, "generatedPassword": "..." }`
+     `generatedPassword` appears only when the client sent no password, and only on the first call. **No token is returned**: the client signs in with username + password (`POST /authentication/sign-in`), which answers `requiresTwoFactorSetup` on first sign-in.
+   - Idempotent per Stripe session: the account stores the session id (unique). Repeating the call for the same `sessionId` answers `200` again with `replayed: true` (no second account, no password) and re-ensures the profile exists.
+   - `400` unpaid / unknown / non-registration session, weak password, missing names or company, username already taken by another session.
+   - `503 { message }` account created but Profiles was unreachable: repeat the same request (same `sessionId`) to finish.
+3. Welcome message: on `UserRegistered`, Notifications creates one in-app notification "Welcome to OsitoPolar" per user (inbox dedupe by user id). No e-mail is sent anywhere; the e-mail provider is a logged no-op without SMTP credentials.
+
+Profiles mapping fix: IAM's provider profile payload now includes `contactFirstName`/`contactLastName` (Profiles' provider resource requires them; before, provider profiles were silently never created).
